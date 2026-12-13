@@ -1,0 +1,17 @@
+{
+  "name": "waluh-kuning-daw",
+  "version": "1.0.0",
+  "description": "Waluh Kuning — DAW",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

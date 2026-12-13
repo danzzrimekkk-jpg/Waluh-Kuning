@@ -1,0 +1,9 @@
+{
+  "appId": "com.waluhkuning.daw",
+  "appName": "Waluh Kuning",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
