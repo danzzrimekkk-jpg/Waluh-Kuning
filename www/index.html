@@ -1,1 +1,505 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
+<meta name="theme-color" content="#0b1b24">
+<title>Waluh Kuning — DAW</title>
+<link rel="stylesheet" href="css/style.css?v=19">
+</head>
+<body>
+<div id="app">
+  <aside class="samples-drawer" id="samplesDrawer" aria-hidden="true">
+    <div class="samples-header">
+      <span id="samplesTitle">Samples</span>
+      <button type="button" class="samples-close" id="samplesClose" aria-label="Tutup panel">×</button>
+    </div>
+    <div class="samples-body" id="samplesBody">
+      <button type="button" class="samples-item" id="pickAudioClip">Audio Clip</button>
+      <button type="button" class="samples-item" id="pickPlugin">Plugin</button>
+    </div>
+    <div class="samples-body samples-plugins" id="samplesPlugins" hidden>
+      <button type="button" class="samples-back" id="samplesBack">← Kembali</button>
+      <button type="button" class="samples-item" data-plugin="Harmor">Harmor</button>
+      <button type="button" class="samples-item" data-plugin="FL Keys">FL Keys</button>
+      <button type="button" class="samples-item" data-plugin="3x Osc">3x Osc</button>
+      <button type="button" class="samples-item" data-plugin="Fruity DX10">Fruity DX10</button>
+      <button type="button" class="samples-item" data-plugin="Sytrus">Sytrus</button>
+      <button type="button" class="samples-item" data-plugin="MiniSynth">MiniSynth</button>
+    </div>
+    <input type="file" id="audioFileInput" accept="audio/*" hidden>
+  </aside>
 
+  <main class="workspace" id="workspace">
+    <div class="timeline-row">
+      <div class="track-header timeline-spacer">
+        <button type="button" class="magnet-btn active" id="magnetBtn" title="Magnet Snap (Ketuk: On/Off, Tahan: Pilih Grid)" aria-label="Magnet Snap">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 4h10v4h-3V7h-4c-2.2 0-4 1.8-4 4v2c0 2.2 1.8 4 4 4h4v-1h3v4H7c-3.9 0-7-3.1-7-7v-2c0-3.9 3.1-7 7-7zm12 0h4v4h-4V4zm0 12h4v4h-4v-4z"/></svg>
+          <span class="magnet-badge" id="magnetBadge">1</span>
+        </button>
+      </div>
+      <div class="ruler" id="ruler"></div>
+    </div>
+    <section class="tracks" id="tracks">
+      <div class="track-row"><div class="track-header"><span>Track 1</span><button class="green-light" aria-label="Track 1 status"></button></div><div class="track-grid"></div></div>
+      <div class="track-row"><div class="track-header"><span>Track 2</span><button class="green-light" aria-label="Track 2 status"></button></div><div class="track-grid"></div></div>
+      <div class="track-row"><div class="track-header"><span>Track 3</span><button class="green-light" aria-label="Track 3 status"></button></div><div class="track-grid"></div></div>
+      <div class="track-row"><div class="track-header"><span>Track 4</span><button class="green-light" aria-label="Track 4 status"></button></div><div class="track-grid"></div></div>
+      <div class="track-row"><div class="track-header"><span>Track 5</span><button class="green-light" aria-label="Track 5 status"></button></div><div class="track-grid"></div></div>
+      <div class="track-row"><div class="track-header"><span>Track 6</span><button class="green-light" aria-label="Track 6 status"></button></div><div class="track-grid"></div></div>
+      <div class="track-row"><div class="track-header"><span>Track 7</span><button class="green-light" aria-label="Track 7 status"></button></div><div class="track-grid"></div></div>
+      <div class="track-row"><div class="track-header"><span>Track 8</span><button class="green-light" aria-label="Track 8 status"></button></div><div class="track-grid"></div></div>
+      <div class="playhead" id="playhead"><div class="playhead-cap">▶</div></div>
+      <div class="selection" id="selection"><div class="selection-handle"></div></div>
+      <div class="grid-quick-actions" id="gridQuickActions">
+        <button type="button" class="add-clip-btn" id="addClipBtn" aria-label="Tambah Clip"><span>+</span> Clip</button>
+        <button type="button" class="paste-clip-btn" id="pasteClipBtn" aria-label="Paste Clip" hidden>Paste</button>
+      </div>
+      <div class="clip-action-bar" id="clipActionBar" aria-hidden="true">
+        <button type="button" class="clip-action-btn" id="clipCopyBtn">Copy</button>
+        <button type="button" class="clip-action-btn" id="clipDeleteBtn">Delete</button>
+        <button type="button" class="clip-action-btn" id="clipSnapBtn">Snap</button>
+      </div>
+    </section>
+  </main>
+  <footer class="transport" id="transport">
+    <button class="mixer-placeholder" id="mixerBtn" title="Buka Mixer" aria-label="Buka Mixer"><span>☷</span></button>
+    <div class="clip-mixer-route" id="clipMixerRoute" aria-hidden="true">
+      <button type="button" class="cmr-arrow cmr-prev" id="clipMixerPrev" aria-label="Insert sebelumnya">◀</button>
+      <button type="button" class="cmr-circle" id="clipMixerCircle" title="Saluran Mixer saat ini">Master</button>
+      <button type="button" class="cmr-arrow cmr-next" id="clipMixerNext" aria-label="Insert berikutnya">▶</button>
+    </div>
+    <div class="spectrum" id="spectrumBox" role="img" aria-label="Visualizer audio (ketuk untuk ganti mode)" title="Visualizer: ketuk untuk ganti Spektrum / Gelombang"><canvas id="spectrumCanvas"></canvas></div>
+    <button class="transport-btn rewind" id="rewind" aria-label="Rewind">|◀</button>
+    <button class="transport-btn play" id="play" aria-label="Play">▶</button>
+    <button class="transport-btn tempo-btn" id="tempoBtn" aria-label="Tempo">
+      <span id="tempoBtnVal">120</span>
+      <small>BPM</small>
+    </button>
+    <button type="button" class="transport-btn metronome-btn" id="metronomeBtn" title="Metronome (Suara Tik-Tik)" aria-label="Metronome" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2L6 20h12L12 2zm0 4.5l3.3 10.5H8.7L12 6.5zm-.8 2.2v6.8h1.6V8.7h-1.6zm3.8-.7l-3 5.5 1.3.7 3-5.5-1.3-.7z"/></svg>
+      <small>CLICK</small>
+    </button>
+    <div class="time-display"><span id="time">1:01:00</span><small>BEAT</small></div>
+    <button class="transport-btn undo" id="undo" aria-label="Undo">↶</button>
+    <button class="transport-btn redo" id="redo" aria-label="Redo">↷</button>
+    <button class="transport-btn file-btn" id="fileBtn" title="File: simpan / buka project, ekspor WAV" aria-label="Menu File" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 2v5h9V5.8L15.2 5H7zm5 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><small>FILE</small></button>
+    <button class="hide-bar" id="hideBar" aria-label="Sembunyikan bar">↘</button>
+  </footer>
+  <div class="file-menu" id="fileMenu" role="menu" aria-hidden="true">
+    <button type="button" role="menuitem" id="fmSave"><b>Simpan Project</b><small>Unduh file .waluh (termasuk semua sample)</small></button>
+    <button type="button" role="menuitem" id="fmOpen"><b>Buka Project</b><small>Muat file .waluh</small></button>
+    <button type="button" role="menuitem" id="fmExport"><b>Ekspor WAV</b><small>Render semua track + mixer ke file .wav</small></button>
+  </div>
+  <input type="file" id="projectFileInput" accept=".waluh,application/octet-stream" hidden>
+  <div class="busy-overlay" id="busyOverlay" aria-hidden="true">
+    <div class="busy-card" role="status" aria-live="polite">
+      <div class="busy-title" id="busyTitle">Memproses…</div>
+      <div class="busy-bar"><i id="busyFill"></i></div>
+      <div class="busy-msg" id="busyMsg"></div>
+    </div>
+  </div>
+  <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+  <aside class="right-drawer" id="rightDrawer" aria-hidden="true">
+    <button type="button" class="right-rack-btn" id="rightRackBtn" title="Buka Laci Project" aria-label="Buka Laci Project">
+      <span class="right-rack-bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <div class="right-drawer-tabs" role="tablist">
+      <button type="button" class="right-tab active" data-rtab="audio" role="tab" aria-selected="true">Audio Clip</button>
+      <span class="right-tab-sep" aria-hidden="true"></span>
+      <button type="button" class="right-tab" data-rtab="pattern" role="tab" aria-selected="false">Pattern</button>
+    </div>
+    <div class="right-drawer-body" id="rightDrawerBody"></div>
+    <button type="button" class="right-drawer-collapse" id="rightDrawerClose" title="Tutup laci" aria-label="Tutup laci">›</button>
+  </aside>
+  <button type="button" class="plugin-drawer-trigger" id="pluginDrawerTrigger" title="Buka Plugin Pattern" aria-label="Buka laci Plugin">←</button>
+  <aside class="plugin-drawer" id="pluginDrawer" aria-hidden="true">
+    <div class="plugin-drawer-header"><span id="pluginDrawerTitle">Pattern 1</span><button type="button" id="pluginDrawerClose" aria-label="Tutup laci Plugin">×</button></div>
+    <div class="plugin-drawer-body" id="pluginDrawerBody"></div>
+  </aside>
+  <button type="button" class="show-bar-btn" id="showBarBtn" title="Tampilkan bar bawah" aria-label="Tampilkan bar bawah">↖</button>
+  <section class="audio-clip-bar" id="audioClipBar" aria-hidden="true" aria-label="Kontrol Audio Clip">
+    <div class="ac-param">
+      <label for="acLevel" id="acLevelLabel">Level: 0.0 dB</label>
+      <input type="range" id="acLevel" min="-24" max="6" step="0.5" value="0">
+    </div>
+    <div class="ac-param">
+      <label for="acPan" id="acPanLabel">Pan: center</label>
+      <input type="range" id="acPan" min="-100" max="100" step="1" value="0">
+    </div>
+    <div class="ac-param">
+      <label for="acSpeed" id="acSpeedLabel">Speed: 1.0x</label>
+      <input type="range" id="acSpeed" min="0.5" max="2" step="0.05" value="1">
+    </div>
+    <div class="ac-param">
+      <label for="acPitch" id="acPitchLabel">Pitch: 0 semitones</label>
+      <input type="range" id="acPitch" min="-12" max="12" step="1" value="0">
+    </div>
+    <button type="button" class="ac-toggle-btn" id="acRevBtn">REV</button>
+    <button type="button" class="ac-toggle-btn" id="acSyncBtn">SYNC</button>
+  </section>
+</div>
+
+<div class="magnet-menu" id="magnetMenu" aria-hidden="true">
+  <button type="button" class="magnet-opt" data-snap="0">Off (Bebas)</button>
+  <button type="button" class="magnet-opt" data-snap="4">Bar</button>
+  <button type="button" class="magnet-opt active" data-snap="1">Beat</button>
+  <button type="button" class="magnet-opt" data-snap="0.25">Step (1/4)</button>
+  <button type="button" class="magnet-opt" data-snap="0.1666667">1/6 Beat</button>
+</div>
+<div class="tempo-overlay" id="tempoOverlay" aria-hidden="true">
+  <div class="tempo-panel" id="tempoPanel" role="dialog" aria-label="Pengaturan Tempo">
+    <div class="tempo-controls">
+      <div class="tempo-side tempo-left">
+        <button type="button" class="tempo-step small" data-delta="-1">-1</button>
+        <button type="button" class="tempo-step large" data-delta="-10">-10</button>
+      </div>
+      <div class="tempo-center" id="tempoReadoutWrap" title="Ketuk untuk ubah tempo">
+        <span class="tempo-value" id="tempoDisplay">120.0</span>
+        <input type="number" class="tempo-input" id="tempoInput" step="0.1" min="20" max="400" inputmode="decimal" aria-label="Masukkan nilai tempo BPM">
+        <small>BPM</small>
+      </div>
+      <div class="tempo-side tempo-right">
+        <button type="button" class="tempo-step small" data-delta="1">+1</button>
+        <button type="button" class="tempo-step large" data-delta="10">+10</button>
+      </div>
+    </div>
+    <div class="tempo-signature">Time: 4/4</div>
+    <button type="button" class="tempo-tap" id="tempoTap">TAP</button>
+  </div>
+</div>
+
+<section class="mixer-window" id="mixerWindow" role="dialog" aria-label="Mixer" aria-hidden="true">
+  <div class="mixer-left">
+    <div class="mixer-channels" id="mixerChannels"></div>
+  </div>
+  <div class="mixer-right">
+    <header class="mixer-titlebar" id="mixerTitlebar">
+      <span class="mixer-title" id="mixerTitle">Mixer - Insert 1</span>
+      <div class="mixer-win-actions">
+        <button type="button" class="mixer-win-btn" id="mixerMinBtn" title="Sembunyikan" aria-label="Sembunyikan Mixer">−</button>
+        <button type="button" class="mixer-win-btn" id="mixerMaxBtn" title="Perbesar" aria-label="Perbesar Mixer">□</button>
+        <button type="button" class="mixer-win-btn" id="mixerCloseBtn" title="Tutup" aria-label="Tutup Mixer">×</button>
+      </div>
+    </header>
+    <div class="mixer-input-row">
+      <span class="mixer-input-icon">◔</span>
+      <select class="mixer-input-select" id="mixerInputSelect" aria-label="Input audio channel">
+        <option value="(none)">(none)</option>
+        <option value="In 1 - In 2">In 1 - In 2</option>
+        <option value="In 1 (Mono)">In 1 (Mono)</option>
+        <option value="In 2 (Mono)">In 2 (Mono)</option>
+      </select>
+    </div>
+    <div class="mixer-slots" id="mixerSlots"></div>
+    <div class="mixer-rack-spacer"></div>
+  </div>
+  <div class="plugin-menu" id="pluginMenu" aria-hidden="true"></div>
+</section>
+
+
+<!-- FL Keys Plugin Window -->
+<section class="flkeys-window" id="flKeysWindow" role="dialog" aria-label="FL Keys" aria-hidden="true">
+  <header class="flkeys-titlebar" id="flKeysTitlebar">
+    <div class="flkeys-tb-left">
+      <button type="button" class="flkeys-pr-btn" id="flKeysToPianoRoll" title="Masuk ke Piano Roll" aria-label="Masuk ke Piano Roll">▸</button>
+      <span class="flkeys-tb-title" id="flKeysTitle">FL Keys (Master)</span>
+    </div>
+    <div class="flkeys-tb-right">
+      <span class="flkeys-presets-lbl">Presets</span>
+      <button type="button" class="flkeys-preset-arrow" id="flKeysPresetPrev" aria-label="Preset sebelumnya">◀</button>
+      <button type="button" class="flkeys-preset-arrow" id="flKeysPresetNext" aria-label="Preset berikutnya">▶</button>
+      <button type="button" class="flkeys-win-btn" id="flKeysCloseBtn" aria-label="Tutup FL Keys">×</button>
+    </div>
+  </header>
+  <div class="flkeys-body">
+    <div class="flkeys-top-row">
+      <div class="flkeys-brand">FL KEYS</div>
+      <div class="flkeys-preset-box">
+        <span id="flKeysPresetName">Grand Piano</span>
+      </div>
+    </div>
+    <div class="flkeys-groups">
+      <div class="flkeys-group">
+        <div class="flkeys-group-title">ENVIRONMENT</div>
+        <div class="flkeys-knobs-grid two-col" id="flKeysEnvKnobs"></div>
+      </div>
+      <div class="flkeys-group">
+        <div class="flkeys-group-title">MISC</div>
+        <div class="flkeys-knobs-grid two-col" id="flKeysMiscKnobs"></div>
+      </div>
+      <div class="flkeys-group">
+        <div class="flkeys-group-title">VELOCITY</div>
+        <div class="flkeys-knobs-grid three-col" id="flKeysVelKnobs"></div>
+      </div>
+      <div class="flkeys-group">
+        <div class="flkeys-group-title">TUNING</div>
+        <div class="flkeys-knobs-grid one-col" id="flKeysTuneKnobs"></div>
+      </div>
+    </div>
+    <div class="flkeys-keyboard" id="flKeysKeyboard" aria-label="Keyboard FL Keys"></div>
+  </div>
+</section>
+
+
+<!-- Harmor Plugin Window -->
+<section class="harmor-window" id="harmorWindow" role="dialog" aria-label="Harmor" aria-hidden="true">
+  <header class="harmor-titlebar" id="harmorTitlebar">
+    <div class="harmor-tb-left">
+      <button type="button" class="flkeys-pr-btn harmor-pr-btn" id="harmorToPianoRoll" title="Masuk ke Piano Roll" aria-label="Masuk ke Piano Roll">▸</button>
+      <span class="harmor-logo-mark" aria-hidden="true">ılı</span>
+      <span class="harmor-tb-title" id="harmorTitle">Harmor (Master)</span>
+      <span class="harmor-subtitle">MINI / SIMPLE SAMPLE RESYNTHESIS</span>
+    </div>
+    <div class="harmor-tb-right">
+      <button type="button" class="harmor-pick-btn" id="harmorPickAudio" title="Pilih File Audio">📁 Pilih File Audio</button>
+      <input type="file" id="harmorAudioInput" accept="audio/*" hidden>
+      <button type="button" class="flkeys-win-btn" id="harmorCloseBtn" aria-label="Tutup Harmor">×</button>
+    </div>
+  </header>
+  <div class="harmor-body">
+    <div class="harmor-wave-panel">
+      <div class="harmor-wave-head">
+        <span>SAMPLE / AUDIO</span>
+        <span class="harmor-file-name" id="harmorFileName">Belum ada file</span>
+      </div>
+      <div class="harmor-wave-wrap" id="harmorWaveWrap">
+        <canvas id="harmorWaveCanvas"></canvas>
+        <div class="harmor-wave-empty" id="harmorWaveEmpty">Klik 'Pilih File Audio' untuk memuat sampel, lalu klik gelombang untuk mengatur posisi mulai (Time)</div>
+      </div>
+    </div>
+    <div class="harmor-controls-row">
+      <div class="harmor-ctrl-card">
+        <div class="harmor-ctrl-lbl">SPEED</div>
+        <div class="harmor-big-knob" id="harmorSpeedKnob" data-param="speed" title="Kecepatan putar sampel"></div>
+        <div class="harmor-ctrl-sub"><span id="harmorSpeedVal">100%</span></div>
+      </div>
+      <div class="harmor-ctrl-card">
+        <div class="harmor-ctrl-lbl">TIME / START</div>
+        <div class="harmor-big-knob" id="harmorTimeKnob" data-param="time" title="Titik awal mulai sampel audio"></div>
+        <div class="harmor-ctrl-sub"><span id="harmorTimeVal">0.0s (0%)</span></div>
+      </div>
+      <div class="harmor-side-panel">
+        <div class="harmor-part-row">
+          <span class="harmor-mini-lbl">PART</span>
+          <div class="harmor-part-tabs">
+            <button type="button" class="harmor-part-btn active" data-part="A">A</button>
+            <button type="button" class="harmor-part-btn" data-part="B">B</button>
+          </div>
+        </div>
+        <div class="harmor-mini-grid">
+          <div class="harmor-toggles-col">
+            <label class="harmor-switch-row">
+              <span>LOOP</span>
+              <button type="button" class="harmor-switch" id="harmorLoopBtn" aria-pressed="false"></button>
+            </label>
+            <label class="harmor-switch-row">
+              <span>REVERSE</span>
+              <button type="button" class="harmor-switch" id="harmorRevBtn" aria-pressed="false"></button>
+            </label>
+          </div>
+          <div class="harmor-mini-knobs">
+            <div class="harmor-mini-knob-wrap">
+              <span class="harmor-mini-lbl">PITCH</span>
+              <div class="flkeys-knob harmor-mini-knob" id="harmorPitchKnob" data-param="pitch"></div>
+              <span class="harmor-mini-val" id="harmorPitchVal">0 st</span>
+            </div>
+            <div class="harmor-mini-knob-wrap">
+              <span class="harmor-mini-lbl">LEVEL</span>
+              <div class="flkeys-knob harmor-mini-knob" id="harmorLevelKnob" data-param="level"></div>
+              <span class="harmor-mini-val" id="harmorLevelVal">85%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flkeys-keyboard harmor-keyboard" id="harmorKeyboard" aria-label="Keyboard Harmor"></div>
+  </div>
+</section>
+
+<!-- Piano Roll Overlay -->
+<section class="pianoroll-overlay" id="pianoRollOverlay" aria-hidden="true">
+  <div class="pr-workspace" id="prWorkspace">
+    <div class="pr-timeline-row">
+      <div class="pr-corner">
+        <button type="button" class="pr-magnet-btn active" id="prMagnetBtn" title="Snap Piano Roll" aria-label="Snap Piano Roll">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 4h10v4h-3V7h-4c-2.2 0-4 1.8-4 4v2c0 2.2 1.8 4 4 4h4v-1h3v4H7c-3.9 0-7-3.1-7-7v-2c0-3.9 3.1-7 7-7zm12 0h4v4h-4V4zm0 12h4v4h-4v-4z"/></svg>
+        </button>
+      </div>
+      <div class="pr-ruler" id="prRuler"></div>
+      <div class="pr-playhead-cap" id="prPlayheadCap" style="display:none">▶</div>
+    </div>
+    <div class="pr-content" id="prContent">
+      <div class="pr-keys-col" id="prKeysCol"></div>
+      <div class="pr-grid" id="prGrid">
+        <div class="pr-note-actions" id="prNoteActions" aria-hidden="true">
+          <button type="button" class="pr-act-btn" id="prCopyBtn">Copy</button>
+          <button type="button" class="pr-act-btn" id="prCutBtn">Cut</button>
+          <button type="button" class="pr-act-btn" id="prDeleteBtn">Delete</button>
+          <button type="button" class="pr-act-btn" id="prSlideBtn">Slide</button>
+          <button type="button" class="pr-act-btn" id="prPasteBtn" hidden>Paste</button>
+        </div>
+      </div>
+      <div class="pr-playhead" id="prPlayhead" style="display:none"></div>
+    </div>
+  </div>
+  <button type="button" class="pr-close-btn" id="prCloseBtn" title="Tutup Piano Roll" aria-label="Tutup Piano Roll">×</button>
+</section>
+
+<!-- Fruity Reeverb 2 Plugin Window -->
+<section class="reverb-window" id="reverbWindow" role="dialog" aria-label="Fruity Reeverb 2" aria-hidden="true">
+  <header class="reverb-titlebar" id="reverbTitlebar">
+    <div class="reverb-tb-left">
+      <span class="reverb-tb-title" id="reverbTitle">Fruity Reeverb 2 (Master)</span>
+      <span class="reverb-tb-readout" id="reverbReadout"></span>
+    </div>
+    <button type="button" class="reverb-close-btn" id="reverbCloseBtn" aria-label="Tutup Fruity Reeverb 2">×</button>
+  </header>
+  <div class="reverb-body">
+    <div class="reverb-viz-box">
+      <canvas id="reverbVizCanvas"></canvas>
+    </div>
+    <div class="reverb-col reverb-col-filter">
+      <div class="reverb-mode-wrap" id="reverbModeToggle" role="switch" aria-checked="false" title="Mode Input: MID / SIDE">
+        <div class="reverb-mode-pill"><div class="reverb-mode-thumb"></div></div>
+        <div class="reverb-mode-labels">
+          <span class="active" data-mode="mid">MID</span>
+          <span data-mode="side">SIDE</span>
+        </div>
+      </div>
+      <div class="reverb-knob-unit">
+        <div class="reverb-knob accent-red" data-rparam="hCut" title="High Cut Frequency"></div>
+        <span class="reverb-lbl">H.CUT</span>
+      </div>
+      <div class="reverb-knob-unit">
+        <div class="reverb-knob" data-rparam="lCut" title="Low Cut Frequency"></div>
+        <span class="reverb-lbl">L.CUT</span>
+      </div>
+    </div>
+    <div class="reverb-col reverb-col-room">
+      <div class="reverb-row-pair">
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob" data-rparam="delay" title="Pre-Delay"></div>
+          <span class="reverb-lbl">DELAY</span>
+        </div>
+        <div class="reverb-tempo-unit">
+          <div class="reverb-tempo-link"></div>
+          <button type="button" class="reverb-tempo-btn" id="reverbTempoBtn" aria-pressed="false" title="Tempo Sync Pre-Delay"><i></i></button>
+          <span class="reverb-lbl">TEMPO</span>
+        </div>
+      </div>
+      <div class="reverb-row-pair">
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob accent-warm" data-rparam="size" title="Room Size"></div>
+          <span class="reverb-lbl">SIZE</span>
+        </div>
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob" data-rparam="mod" title="Modulation Depth"></div>
+          <span class="reverb-lbl">MOD</span>
+        </div>
+      </div>
+      <div class="reverb-row-pair">
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob accent-warm" data-rparam="diff" title="Diffusion"></div>
+          <span class="reverb-lbl">DIFF</span>
+        </div>
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob accent-warm" data-rparam="speed" title="Modulation Speed"></div>
+          <span class="reverb-lbl">SPEED</span>
+        </div>
+      </div>
+    </div>
+    <div class="reverb-col reverb-col-decay">
+      <div class="reverb-row-pair">
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob" data-rparam="bass" title="Bass Multiplier"></div>
+          <span class="reverb-lbl">BASS</span>
+        </div>
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob" data-rparam="dec" title="Decay Time"></div>
+          <span class="reverb-lbl">DEC</span>
+        </div>
+      </div>
+      <div class="reverb-row-pair">
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob" data-rparam="cross" title="Bass Crossover"></div>
+          <span class="reverb-lbl">CROSS</span>
+        </div>
+        <div class="reverb-knob-unit">
+          <div class="reverb-knob" data-rparam="damp" title="High Damping"></div>
+          <span class="reverb-lbl">DAMP</span>
+        </div>
+      </div>
+      <div class="reverb-brand">REEVERB <span>2</span></div>
+    </div>
+    <div class="reverb-col reverb-col-mix">
+      <div class="reverb-faders-row">
+        <div class="reverb-fader-unit">
+          <div class="reverb-fader-track" data-rfader="dry" title="Dry Level">
+            <div class="reverb-fader-slot"></div>
+            <div class="reverb-fader-thumb"></div>
+          </div>
+          <span class="reverb-lbl">DRY</span>
+        </div>
+        <div class="reverb-fader-unit">
+          <div class="reverb-fader-track" data-rfader="er" title="Early Reflections Level">
+            <div class="reverb-fader-slot"></div>
+            <div class="reverb-fader-thumb"></div>
+          </div>
+          <span class="reverb-lbl">ER</span>
+        </div>
+        <div class="reverb-fader-unit">
+          <div class="reverb-fader-track" data-rfader="wet" title="Wet Level">
+            <div class="reverb-fader-slot"></div>
+            <div class="reverb-fader-thumb"></div>
+          </div>
+          <span class="reverb-lbl">WET</span>
+        </div>
+      </div>
+      <div class="reverb-knob-unit reverb-sep-unit">
+        <div class="reverb-knob" data-rparam="sep" title="Stereo Separation"></div>
+        <span class="reverb-lbl reverb-sep-lbl"><i>▸</i> SEP <i>◂</i></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Fruity Parametric EQ 2 Plugin Window -->
+<section class="peq2-window" id="peq2Window" role="dialog" aria-label="Fruity Parametric EQ 2" aria-hidden="true">
+  <header class="peq2-titlebar" id="peq2Titlebar">
+    <div class="peq2-tb-left">
+      <span class="peq2-tb-title" id="peq2Title">Fruity Parametric EQ 2 (Master)</span>
+      <span class="peq2-tb-readout" id="peq2Readout"></span>
+    </div>
+    <button type="button" class="peq2-close-btn" id="peq2CloseBtn" aria-label="Tutup Fruity Parametric EQ 2">×</button>
+  </header>
+  <div class="peq2-body">
+    <div class="peq2-main">
+      <div class="peq2-top-scales">
+        <div class="peq2-notes-row"><span>C1</span><span>C2</span><span>C3</span><span>C4</span><span>C5</span><span>C6</span><span>C7</span><span>C8</span><span>C9</span></div>
+        <div class="peq2-zones-row"><span>SUB</span><span>BASS</span><span>LOW MID</span><span>MID</span><span>HIGH MID</span><span>PRS</span><span>TREBLE</span></div>
+      </div>
+      <div class="peq2-canvas-wrap" id="peq2CanvasWrap">
+        <canvas id="peq2Canvas"></canvas>
+        <div class="peq2-band-menu" id="peq2BandMenu" aria-hidden="true"></div>
+      </div>
+      <div class="peq2-bottom-bar">
+        <span class="peq2-brand">PARAMETRIC <b>EQ</b><sub>2</sub></span>
+        <div class="peq2-bottom-ctrls">
+          <button type="button" class="peq2-pill-btn" id="peq2HqBtn" title="Mode HQ (Presisi Frekuensi Tinggi)" aria-pressed="false">HQ</button>
+          <button type="button" class="peq2-pill-btn active" id="peq2MonBtn" title="Heatmap Spektrum" aria-pressed="true">MON</button>
+          <button type="button" class="peq2-pill-btn" id="peq2CompareStoreBtn" title="Simpan state ke Compare">STORE</button>
+          <button type="button" class="peq2-pill-btn" id="peq2CompareBtn" title="Bandingkan Sebelum / Sesudah (A/B)" aria-pressed="false">CMP</button>
+        </div>
+      </div>
+    </div>
+    <div class="peq2-right">
+      <div class="peq2-sliders-area" id="peq2SlidersArea"></div>
+      <div class="peq2-knobs-area" id="peq2KnobsArea"></div>
+    </div>
+  </div>
+</section>
+
+<script src="js/app.js?v=17"></script>
+</body>
+</html>
